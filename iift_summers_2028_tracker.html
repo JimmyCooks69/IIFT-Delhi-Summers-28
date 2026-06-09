@@ -1,0 +1,400 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);background:transparent}
+.app{padding:0 0 2rem}
+.topbar{background:var(--color-background-primary);border-bottom:0.5px solid var(--color-border-tertiary);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:100}
+.topbar-left{display:flex;align-items:center;gap:10px}
+.brand{font-size:13px;font-weight:500;color:var(--color-text-primary);letter-spacing:0.02em}
+.brand span{color:var(--color-text-secondary);font-weight:400}
+.search-wrap{position:relative;flex:1;max-width:280px}
+.search-wrap i{position:absolute;left:9px;top:50%;transform:translateY(-50%);font-size:15px;color:var(--color-text-secondary);pointer-events:none}
+#searchInput{width:100%;padding:6px 10px 6px 32px;font-size:13px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-secondary);color:var(--color-text-primary)}
+.filter-row{padding:10px 16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-bottom:0.5px solid var(--color-border-tertiary);background:var(--color-background-secondary)}
+.filter-chip{font-size:12px;padding:4px 10px;border-radius:20px;border:0.5px solid var(--color-border-secondary);cursor:pointer;background:var(--color-background-primary);color:var(--color-text-secondary);transition:all 0.15s}
+.filter-chip.active{background:#185FA5;border-color:#185FA5;color:#E6F1FB}
+.stats-bar{display:grid;grid-template-columns:repeat(5,1fr);gap:0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.stat-card{padding:10px 16px;background:var(--color-background-primary);text-align:center;border-right:0.5px solid var(--color-border-tertiary)}
+.stat-card:last-child{border-right:none}
+.stat-num{font-size:22px;font-weight:500;color:var(--color-text-primary)}
+.stat-lbl{font-size:11px;color:var(--color-text-secondary);margin-top:2px;text-transform:uppercase;letter-spacing:0.04em}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+thead th{background:var(--color-background-secondary);color:var(--color-text-secondary);font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:0.05em;padding:8px 10px;border-bottom:0.5px solid var(--color-border-secondary);white-space:nowrap;position:sticky;top:0}
+.co-block{border-bottom:1.5px solid var(--color-border-secondary)}
+.co-row{transition:background 0.1s}
+.co-row:hover td{background:var(--color-background-info) !important}
+td{padding:6px 8px;border-bottom:0.5px solid var(--color-border-tertiary);vertical-align:middle;color:var(--color-text-primary)}
+td.co-name{font-weight:500;font-size:13px;color:var(--color-text-primary);vertical-align:middle;white-space:nowrap}
+td.spoc-num{color:var(--color-text-secondary);font-size:11px;text-align:center;white-space:nowrap}
+input.cell-input,select.cell-select{background:transparent;border:none;outline:none;width:100%;font-size:12.5px;color:var(--color-text-primary);font-family:var(--font-sans);padding:0;cursor:pointer}
+input.cell-input:focus,select.cell-select:focus{background:var(--color-background-secondary);border-radius:4px;padding:2px 4px;outline:2px solid #185FA5;cursor:text}
+select.cell-select{cursor:pointer}
+.badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;font-weight:500;white-space:nowrap}
+.b-hr{background:#E6F1FB;color:#185FA5}
+.b-alum{background:#E1F5EE;color:#0F6E56}
+.b-both{background:#EEEDFE;color:#534AB7}
+.b-other{background:#F1EFE8;color:#5F5E5A}
+.b-sent{background:#EAF3DE;color:#3B6D11}
+.b-pending{background:#FAEEDA;color:#854F0B}
+.b-bounced{background:#FCEBEB;color:#A32D2D}
+.b-followup{background:#EEEDFE;color:#534AB7}
+.b-active{background:#E6F1FB;color:#185FA5}
+.b-inprog{background:#FAEEDA;color:#854F0B}
+.b-notint{background:#FCEBEB;color:#A32D2D}
+.b-notcon{background:#F1EFE8;color:#5F5E5A}
+.b-conf{background:#EAF3DE;color:#3B6D11}
+.b-high{background:#FCEBEB;color:#A32D2D}
+.b-med{background:#FAEEDA;color:#854F0B}
+.b-low{background:#E6F1FB;color:#185FA5}
+.b-yes{background:#EAF3DE;color:#3B6D11}
+.b-no{background:#FCEBEB;color:#A32D2D}
+.b-tbd{background:#F1EFE8;color:#5F5E5A}
+.expand-btn{background:none;border:none;cursor:pointer;color:var(--color-text-secondary);padding:2px 4px;border-radius:4px;font-size:14px;transition:transform 0.2s}
+.expand-btn.open{transform:rotate(90deg)}
+.spoc-rows{display:none}
+.spoc-rows.open{display:table-row-group}
+.toast{position:fixed;bottom:20px;right:20px;background:#185FA5;color:#E6F1FB;font-size:13px;padding:10px 16px;border-radius:var(--border-radius-md);opacity:0;transition:opacity 0.3s;pointer-events:none;z-index:999}
+.toast.show{opacity:1}
+.section-hdr{font-size:10px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-text-secondary);padding:2px 0;text-align:center}
+</style>
+
+<h2 class="sr-only">IIFT Delhi Summer 2028 Internship Outreach Tracker — editable company and SPOC contact tracker</h2>
+
+<div class="app">
+<div class="topbar">
+  <div class="topbar-left">
+    <i class="ti ti-school" style="font-size:18px;color:#185FA5" aria-hidden="true"></i>
+    <div class="brand">IIFT Delhi <span>/ Summers 2028</span></div>
+  </div>
+  <div class="search-wrap">
+    <i class="ti ti-search" aria-hidden="true"></i>
+    <input id="searchInput" type="text" placeholder="Search company...">
+  </div>
+  <button onclick="exportCSV()" style="font-size:12px;padding:6px 12px;white-space:nowrap;display:flex;align-items:center;gap:6px">
+    <i class="ti ti-download" style="font-size:14px" aria-hidden="true"></i>Export CSV
+  </button>
+</div>
+
+<div class="stats-bar" id="statsBar">
+  <div class="stat-card"><div class="stat-num" id="s-total">0</div><div class="stat-lbl">Companies</div></div>
+  <div class="stat-card"><div class="stat-num" id="s-emails">0</div><div class="stat-lbl">Emails sent</div></div>
+  <div class="stat-card"><div class="stat-num" id="s-calls">0</div><div class="stat-lbl">Calls made</div></div>
+  <div class="stat-card"><div class="stat-num" id="s-confirmed">0</div><div class="stat-lbl">Confirmed</div></div>
+  <div class="stat-card"><div class="stat-num" id="s-notint">0</div><div class="stat-lbl">Not interested</div></div>
+</div>
+
+<div class="filter-row">
+  <span style="font-size:11px;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:0.05em;margin-right:4px">Status</span>
+  <button class="filter-chip active" data-filter="all" onclick="setFilter('all',this)">All</button>
+  <button class="filter-chip" data-filter="Active" onclick="setFilter('Active',this)">Active</button>
+  <button class="filter-chip" data-filter="In Progress" onclick="setFilter('In Progress',this)">In Progress</button>
+  <button class="filter-chip" data-filter="Confirmed" onclick="setFilter('Confirmed',this)">Confirmed</button>
+  <button class="filter-chip" data-filter="Not Contacted" onclick="setFilter('Not Contacted',this)">Not Contacted</button>
+  <button class="filter-chip" data-filter="Not Interested" onclick="setFilter('Not Interested',this)">Not Interested</button>
+</div>
+
+<div class="table-wrap">
+<table id="mainTable">
+<thead>
+<tr>
+  <th style="width:28px"></th>
+  <th style="min-width:160px;text-align:left">Company</th>
+  <th style="min-width:140px" class="section-hdr">SPOC name</th>
+  <th style="min-width:80px" class="section-hdr">Type</th>
+  <th style="min-width:96px" class="section-hdr">Intro email</th>
+  <th style="min-width:110px" class="section-hdr">Email status</th>
+  <th style="min-width:88px" class="section-hdr">Reminder 1</th>
+  <th style="min-width:88px" class="section-hdr">Reminder 2</th>
+  <th style="min-width:88px" class="section-hdr">Reminder 3</th>
+  <th style="min-width:96px" class="section-hdr">Call 1 date</th>
+  <th style="min-width:160px;text-align:left" class="section-hdr">Call 1 remarks</th>
+  <th style="min-width:96px" class="section-hdr">Call 2 date</th>
+  <th style="min-width:160px;text-align:left" class="section-hdr">Call 2 remarks</th>
+  <th style="min-width:110px" class="section-hdr">Status</th>
+  <th style="min-width:90px" class="section-hdr">Priority</th>
+  <th style="min-width:80px" class="section-hdr">Confirmed?</th>
+</tr>
+</thead>
+<tbody id="tbody"></tbody>
+</table>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const COMPANIES = ["Adani Wilmar","ADM","Air India","ALKEM MEDTECH","Ambrane India","Apparel Group","augmont","AVASANT","Avery Dennison","Bajaj Auto","BAKER HUGHES","BCG","Beiersdorf (Nivea)","BIRA91","birla opus","BlueStone","Bosch India","Britannia","Bunge","Capgemini","CKA BIRLA","clayworks","Clicktech Retail","CLIMATE CORPS","CMACGM","COATS","COFCO","collabera digital","Concentrix","COSCO","Cremica","Croma","Dalmia","Discover Financial Services","DP Jain","Emami","EY","Ferrero","FieldFresh","Finolex","GAP Inc","General Mills","GLANBIA PERFORMANCE","Great Eastern Shipping","Gunvor","Haldirams","HAPAG LLOYD","HATSUN AGRO","Highradius","HIMALAYA","HINDUJA","I AM BESIDE YOU","IKEA","JSW","Jubilant","Jubilant FoodWorks","Jubilant Ingrevia","JWIL","Kama Ayurveda","Kenvue","Kimberly Clark","L&T","La Pinoz","Lowes","Lowes India","Mayora","Mediterranean Shipping Co.","Merck","MIEBACH CONSULTING","More Retail","MPower","NEXDIGM","Nippon","Nippon Express India","nivia","o9 solutions","ONE","OYO","Parle Agro","PARLE PRODUCTS LTD","Perfetti Van Melle","Phillip Capital","Pidilite","PRETIUM ENTERPRISE","Puma Energy","Puratos","PURPLLE","pvh","Reckitt","REMSONS","RENEW","Rio Tinto","Rubber King","Safari Industries","SAHAJANAND MEDICAL TECH","shaadi.com","Shoppers Stop","siemens","Sing Fuels / 129 Knots","SNABBIT","Sodexo","STRYKER","Sugar Cosmetics","Suminter Organics","survey sparrow","swish","Syngenta","TATA Starbucks","Tata Trent","The Himalaya Drug Company","Thyssenkrupp","TOIR","Total Energies","Trafigura","TresVista","tricolite","truma","ultratech cement","USHA MARTIN","Vitol","zversal"];
+
+let data = {};
+let openBlocks = new Set();
+let currentFilter = 'all';
+
+const SPOC_COUNT = 4;
+
+function defaultCompany(name) {
+  return {
+    status: '', priority: '', confirmed: '',
+    spocs: Array.from({length: SPOC_COUNT}, () => ({
+      name:'', type:'', introDate:'', emailStatus:'', rem1:'', rem2:'', rem3:'',
+      call1Date:'', call1Rem:'', call2Date:'', call2Rem:''
+    }))
+  };
+}
+
+async function load() {
+  try {
+    for(const co of COMPANIES) {
+      const key = 'co:' + co;
+      try {
+        const r = await window.storage.get(key);
+        data[co] = r ? JSON.parse(r.value) : defaultCompany(co);
+      } catch(e) { data[co] = defaultCompany(co); }
+    }
+  } catch(e) {
+    COMPANIES.forEach(co => data[co] = defaultCompany(co));
+  }
+  render();
+}
+
+async function save(co) {
+  try { await window.storage.set('co:' + co, JSON.stringify(data[co])); }
+  catch(e) {}
+  updateStats();
+}
+
+function setVal(co, path, val) {
+  const parts = path.split('.');
+  let obj = data[co];
+  for(let i=0;i<parts.length-1;i++) {
+    if(parts[i].startsWith('[')) obj = obj[parseInt(parts[i].slice(1,-1))];
+    else obj = obj[parts[i]];
+  }
+  const last = parts[parts.length-1];
+  if(last.startsWith('[')) obj[parseInt(last.slice(1,-1))] = val;
+  else obj[last] = val;
+  save(co);
+  updateBadges(co);
+}
+
+function badgeClass(field, val) {
+  if(!val) return '';
+  const map = {
+    type: {HR:'b-hr',Alumni:'b-alum',Both:'b-both',Other:'b-other'},
+    emailStatus: {'✅ Sent':'b-sent','⏳ Pending':'b-pending','🔁 Follow-Up':'b-followup','❌ Bounced':'b-bounced'},
+    status: {'🟢 Active':'b-active','🟡 In Progress':'b-inprog','🔴 Not Interested':'b-notint','⚪ Not Contacted':'b-notcon','✅ Confirmed':'b-conf'},
+    priority: {'🔥 High':'b-high','🟠 Medium':'b-med','🔵 Low':'b-low'},
+    confirmed: {'Yes':'b-yes','No':'b-no','TBD':'b-tbd'}
+  };
+  return (map[field]||{})[val]||'';
+}
+
+function makeBadgeSelect(co, field, val, opts, path) {
+  const bc = badgeClass(field, val);
+  const id = `bd_${co}_${field}_${path}`.replace(/[^a-z0-9_]/gi,'_');
+  return `<span class="badge ${bc}" id="${id}" style="cursor:pointer" onclick="openSel('${id}_s')">${val||'—'}</span>
+  <select id="${id}_s" class="cell-select" style="position:absolute;opacity:0;width:1px;height:1px" onchange="handleBadgeSel('${co}','${field}','${path}','${id}',this,${JSON.stringify(opts)})">
+    <option value="">—</option>${opts.map(o=>`<option value="${o}" ${o===val?'selected':''}>${o}</option>`).join('')}
+  </select>`;
+}
+
+function handleBadgeSel(co, field, path, id, sel, opts) {
+  const val = sel.value;
+  setVal(co, path, val);
+  const bc = badgeClass(field, val);
+  const badge = document.getElementById(id);
+  badge.textContent = val||'—';
+  badge.className = 'badge ' + bc;
+}
+
+function openSel(id) { const s = document.getElementById(id); if(s){s.style.position='';s.style.opacity='';s.style.width='';s.style.height='';s.focus();s.size=5;s.addEventListener('change',()=>{s.size=0;s.style.position='absolute';s.style.opacity='0';s.style.width='1px';s.style.height='1px';},{once:true});} }
+
+function makeInput(co, path, val, placeholder, type='text') {
+  const id = `inp_${co}_${path}`.replace(/[^a-z0-9_]/gi,'_');
+  return `<input class="cell-input" id="${id}" type="${type}" value="${(val||'').replace(/"/g,'&quot;')}" placeholder="${placeholder}" 
+    onchange="setVal('${co}','${path}',this.value)"
+    oninput="setVal('${co}','${path}',this.value)" style="min-width:80px">`;
+}
+
+function coKey(co) { return co.replace(/[^a-z0-9]/gi,'_'); }
+
+function renderRow(co) {
+  const d = data[co];
+  const key = coKey(co);
+  const isOpen = openBlocks.has(co);
+  const coDisplay = co.length > 22 ? co.slice(0,20)+'…' : co;
+  
+  const statusMatch = currentFilter === 'all' || 
+    (d.status && d.status.includes(currentFilter)) ||
+    (!d.status && currentFilter === 'Not Contacted');
+  if(!statusMatch) return '';
+
+  const searchQ = document.getElementById('searchInput')?.value.toLowerCase()||'';
+  if(searchQ && !co.toLowerCase().includes(searchQ)) return '';
+
+  const statusBadge = makeBadgeSelect(co,'status',d.status,['🟢 Active','🟡 In Progress','🔴 Not Interested','⚪ Not Contacted','✅ Confirmed'],'status');
+  const priorityBadge = makeBadgeSelect(co,'priority',d.priority,['🔥 High','🟠 Medium','🔵 Low'],'priority');
+  const confirmedBadge = makeBadgeSelect(co,'confirmed',d.confirmed,['Yes','No','TBD'],'confirmed');
+
+  let spocRows = '';
+  for(let i=0;i<SPOC_COUNT;i++) {
+    const s = d.spocs[i];
+    const spocLabel = ['SPOC 1','SPOC 2','SPOC 3','SPOC 4'][i];
+    const typeBadge = makeBadgeSelect(co,'type',s.type,['HR','Alumni','Both','Other'],`spocs.[${i}].type`);
+    const emailBadge = makeBadgeSelect(co,'emailStatus',s.emailStatus,['✅ Sent','⏳ Pending','🔁 Follow-Up','❌ Bounced'],`spocs.[${i}].emailStatus`);
+    spocRows += `<tr class="co-row" style="background:var(--color-background-${i%2===0?'primary':'secondary'})">
+      <td class="spoc-num">${spocLabel}</td>
+      <td></td>
+      <td style="position:relative">${makeInput(co,`spocs.[${i}].name`,s.name,'Name...')}</td>
+      <td style="position:relative">${typeBadge}</td>
+      <td>${makeInput(co,`spocs.[${i}].introDate`,s.introDate,'DD-MM-YY','date')}</td>
+      <td style="position:relative">${emailBadge}</td>
+      <td>${makeInput(co,`spocs.[${i}].rem1`,s.rem1,'','date')}</td>
+      <td>${makeInput(co,`spocs.[${i}].rem2`,s.rem2,'','date')}</td>
+      <td>${makeInput(co,`spocs.[${i}].rem3`,s.rem3,'','date')}</td>
+      <td>${makeInput(co,`spocs.[${i}].call1Date`,s.call1Date,'','date')}</td>
+      <td>${makeInput(co,`spocs.[${i}].call1Rem`,s.call1Rem,'Add notes...')}</td>
+      <td>${makeInput(co,`spocs.[${i}].call2Date`,s.call2Date,'','date')}</td>
+      <td>${makeInput(co,`spocs.[${i}].call2Rem`,s.call2Rem,'Add notes...')}</td>
+      ${i===0 ? `<td rowspan="${SPOC_COUNT}" style="position:relative;background:var(--color-background-primary)">${statusBadge}</td>
+        <td rowspan="${SPOC_COUNT}" style="position:relative;background:var(--color-background-primary)">${priorityBadge}</td>
+        <td rowspan="${SPOC_COUNT}" style="position:relative;background:var(--color-background-primary)">${confirmedBadge}</td>` : ''}
+    </tr>`;
+  }
+
+  return `<tbody class="co-block" id="block_${key}">
+    <tr class="co-row" style="background:var(--color-background-primary)">
+      <td style="padding:6px 4px;text-align:center">
+        <button class="expand-btn ${isOpen?'open':''}" id="exp_${key}" onclick="toggleBlock('${co}')" aria-label="Expand ${co}">
+          <i class="ti ti-chevron-right"></i>
+        </button>
+      </td>
+      <td class="co-name">${coDisplay}</td>
+      <td colspan="11" style="color:var(--color-text-secondary);font-size:12px">
+        ${getSummaryLine(d)}
+      </td>
+      <td style="position:relative">${statusBadge}</td>
+      <td style="position:relative">${priorityBadge}</td>
+      <td style="position:relative">${confirmedBadge}</td>
+    </tr>
+    <tr class="spoc-header-row" id="spoch_${key}" style="display:${isOpen?'':'none'};background:var(--color-background-tertiary)">
+      <td></td><td></td>
+      <td style="font-size:10px;color:var(--color-text-secondary);font-weight:500;text-transform:uppercase;letter-spacing:0.05em">SPOC name</td>
+      <td style="font-size:10px;color:var(--color-text-secondary);font-weight:500;text-transform:uppercase">Type</td>
+      <td style="font-size:10px;color:var(--color-text-secondary);font-weight:500;text-transform:uppercase">Intro</td>
+      <td style="font-size:10px;color:var(--color-text-secondary);font-weight:500;text-transform:uppercase">Status</td>
+      <td style="font-size:10px;color:var(--color-text-secondary);font-weight:500;text-transform:uppercase">Rem 1</td>
+      <td style="font-size:10px;color:var(--color-text-secondary);font-weight:500;text-transform:uppercase">Rem 2</td>
+      <td style="font-size:10px;color:var(--color-text-secondary);font-weight:500;text-transform:uppercase">Rem 3</td>
+      <td style="font-size:10px;color:var(--color-text-secondary);font-weight:500;text-transform:uppercase">Call 1</td>
+      <td style="font-size:10px;color:var(--color-text-secondary);font-weight:500;text-transform:uppercase">Remarks</td>
+      <td style="font-size:10px;color:var(--color-text-secondary);font-weight:500;text-transform:uppercase">Call 2</td>
+      <td style="font-size:10px;color:var(--color-text-secondary);font-weight:500;text-transform:uppercase">Remarks</td>
+      <td colspan="3"></td>
+    </tr>
+    ${spocRows.replace(/<tr /g, `<tr id="spocr_${key}_`).split('<tr id="spocr_').map((s,i)=>i===0?s:s.replace('_"','_row'+i+'"')).join('<tr id="spocr_')}
+  </tbody>`;
+}
+
+function getSummaryLine(d) {
+  const filled = d.spocs.filter(s=>s.name).length;
+  const sent = d.spocs.filter(s=>s.emailStatus==='✅ Sent').length;
+  const called = d.spocs.filter(s=>s.call1Date).length;
+  const parts = [];
+  if(filled) parts.push(`<span style="color:var(--color-text-primary)">${filled} SPOC${filled>1?'s':''}</span>`);
+  if(sent) parts.push(`<span style="color:#3B6D11">${sent} email${sent>1?'s':''} sent</span>`);
+  if(called) parts.push(`<span style="color:#854F0B">${called} call${called>1?'s':''}</span>`);
+  if(!parts.length) return '<span style="opacity:0.4">Click to expand and add SPOCs</span>';
+  return parts.join(' · ');
+}
+
+function toggleBlock(co) {
+  const key = coKey(co);
+  const isOpen = openBlocks.has(co);
+  if(isOpen) openBlocks.delete(co); else openBlocks.add(co);
+  const btn = document.getElementById('exp_'+key);
+  if(btn) btn.classList.toggle('open', !isOpen);
+  const headerRow = document.getElementById('spoch_'+key);
+  if(headerRow) headerRow.style.display = isOpen ? 'none' : '';
+  for(let i=1;i<=SPOC_COUNT;i++){
+    const rows = document.querySelectorAll(`#block_${key} .co-row`);
+    rows.forEach((r,idx) => { if(idx>0) r.style.display = isOpen ? 'none' : ''; });
+  }
+  const block = document.getElementById('block_'+key);
+  if(block) {
+    const allRows = block.querySelectorAll('tr');
+    allRows.forEach((r,idx) => { if(idx>0) r.style.display = isOpen ? 'none' : ''; });
+  }
+}
+
+function updateBadges(co) {
+  updateStats();
+}
+
+function updateStats() {
+  const visible = COMPANIES.filter(co => {
+    const sq = document.getElementById('searchInput')?.value.toLowerCase()||'';
+    const d = data[co];
+    const statusMatch = currentFilter==='all' || (d.status&&d.status.includes(currentFilter)) || (!d.status&&currentFilter==='Not Contacted');
+    return statusMatch && (!sq || co.toLowerCase().includes(sq));
+  });
+  document.getElementById('s-total').textContent = visible.length;
+  let emails=0, calls=0, confirmed=0, notint=0;
+  COMPANIES.forEach(co => {
+    const d = data[co];
+    d.spocs.forEach(s => { if(s.emailStatus==='✅ Sent') emails++; if(s.call1Date) calls++; });
+    if(d.confirmed==='Yes') confirmed++;
+    if(d.status&&d.status.includes('Not Interested')) notint++;
+  });
+  document.getElementById('s-emails').textContent = emails;
+  document.getElementById('s-calls').textContent = calls;
+  document.getElementById('s-confirmed').textContent = confirmed;
+  document.getElementById('s-notint').textContent = notint;
+}
+
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+
+function render() {
+  const tbody = document.getElementById('tbody');
+  tbody.innerHTML = COMPANIES.map(co => renderRow(co)).join('');
+  COMPANIES.forEach(co => {
+    if(openBlocks.has(co)) {
+      const key = coKey(co);
+      const block = document.getElementById('block_'+key);
+      if(block){
+        const allRows = block.querySelectorAll('tr');
+        allRows.forEach((r,idx) => { if(idx>0) r.style.display=''; });
+      }
+    }
+  });
+  updateStats();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2000);
+}
+
+function exportCSV() {
+  const rows = [['Company','SPOC','Type','Intro Email','Email Status','Reminder1','Reminder2','Reminder3','Call1 Date','Call1 Remarks','Call2 Date','Call2 Remarks','Status','Priority','Confirmed']];
+  COMPANIES.forEach(co => {
+    const d = data[co];
+    d.spocs.forEach((s,i) => {
+      rows.push([co,s.name||'',s.type||'',s.introDate||'',s.emailStatus||'',s.rem1||'',s.rem2||'',s.rem3||'',s.call1Date||'',s.call1Rem||'',s.call2Date||'',s.call2Rem||'',d.status||'',d.priority||'',d.confirmed||'']);
+    });
+  });
+  const csv = rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+  const blob = new Blob([csv],{type:'text/csv'});
+  const a = document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='IIFT_Summers_2028.csv'; a.click();
+  showToast('CSV exported');
+}
+
+document.getElementById('searchInput').addEventListener('input', () => render());
+
+load();
+</script>
